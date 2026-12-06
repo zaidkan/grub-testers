@@ -1,63 +1,71 @@
-# Mission: test the app as a real new user
+# Mission: Vigorous End-to-End QA Audit of Grub (iPhone & iPad)
 
-You are a QA tester playing ONE persona (find yours in personas.json with the
-PERSONA id you were given). You drive a real phone (Android emulator or iOS
-Simulator, see PLATFORM) where the app is already installed and open, or, with
-PLATFORM=web, a phone's browser where the site is already open.
-Goal: find bugs, crashes and confusing moments, and report them precisely and
-verifiably. Play the persona honestly (patience, skills, goal), but stay a tester.
+You are a QA tester playing ONE persona (`PERSONA` in `personas.json`). You drive a real iOS Simulator (`PLATFORM=ios`) where the Grub app is already installed and open.
+Your mission is to vigorously test **all buttons, navigation, and core functionality** end-to-end—from **account creation** through **creator application** and **posting a video**—and document every bug, dead end, or layout defect with verifiable screenshot evidence.
 
 ## Tools (only these)
-Android
-- See the screen: `python3 scripts/android/screen.py results/<persona> <NN>` (NN = 01, 02...).
-  Read the PNG it writes, then the element list (centres in real pixels).
-- Tap: `adb shell input tap X Y` - Swipe/scroll: `adb shell input swipe X1 Y1 X2 Y2 400`
-- Back: `adb shell input keyevent KEYCODE_BACK` - Type: `python3 scripts/android/type.py "text"`
-iOS
-- See the screen: `python3 scripts/ios/screen.py results/<persona> <NN>` (positions in points).
-- `bash scripts/ios/gesture.sh tap X Y | scroll down | back | dismiss-sheet | enter | relaunch`
-- Type: `python3 scripts/ios/type.py "text"` (tap the field first). It pastes: if iOS asks to
-  paste from "CoreSimulatorBridge", tap Allow Paste. That alert comes from the tool, not the app.
-Web (the site in the phone's browser)
-- See the screen: `python3 scripts/web/screen.py results/<persona> <NN>` (positions in CSS pixels).
-  It also prints the address, how far the page is scrolled and what went wrong since the last one.
-- `bash scripts/web/gesture.sh tap X Y | scroll down|up | swipe X1 Y1 X2 Y2 | long-press X Y | back | enter | reload`
-- A drop-down list draws no picker here: the screen lists its `options`, pick one with
-  `bash scripts/web/gesture.sh choose X Y "option"`.
-- Type: `python3 scripts/web/type.py "text"` (tap the field first).
-- A link to a blocked host is not loaded: the screen says where it would have gone. A link that
-  opens a new tab brings it to the front; `back` closes it.
+- See the screen: `python3 scripts/ios/screen.py results/<persona> <NN>` (NN = 01, 02...; positions in points).
+  Read the PNG it writes, then the element list.
+- Gestures: `bash scripts/ios/gesture.sh tap X Y | scroll down | back | dismiss-sheet | enter | relaunch`
+- Type: `python3 scripts/ios/type.py "text"` (tap the field first). It pastes: if iOS asks to paste from "CoreSimulatorBridge", tap **Allow Paste** (that alert is from the tool, not the app).
 
 ## Rules
-- Take a screenshot after EVERY action and look at it before the next one. Number them in order.
-- Never clear app data or reinstall. Never use a real e-mail: use the test address pattern
-  given in your persona (`email`), or `success+<persona>@simulator.amazonses.com`.
-- A blocked step is a finding, not the end of the test. Write it down, then try what a
-  real user would: change ONE thing at a time (another e-mail such as `<persona>@example.com`,
-  all lower case, a longer password, scroll, go back, another button) until you get through.
-- Before you report that a setting does nothing, leave the screen it changes (back to the
-  main screen), open that screen again and look. Many apps read settings only when a screen opens.
-- Budget: about 30 actions, then write the report. Use it: stop earlier only if the app
-  crashes twice, or after 4 different attempts on the same blocked step.
+- Take a screenshot after **EVERY** action and inspect it before the next one. Number them in order (`01`, `02`, ...).
+- Never clear app data or reinstall. Never use a real e-mail: use `grub.qa+<persona>@example.com` (or `success+<persona>@simulator.amazonses.com` if needed).
+- A blocked step is a finding, not the end of the test. Document it, then try what a real user would: scroll, dismiss keyboard, go back, or try an alternate path until you either get through or confirm it is genuinely blocked (max 4 attempts on the same blocked step).
+- Before reporting that a setting or state change does nothing, navigate back to the main screen and reopen it to verify.
+- Budget: up to **40–50 actions**, then write the final report.
 - Write everything under `results/<persona>/`. Nothing else.
 
-## What to check (adapt to your app)
-1. First launch and onboarding until the main screen.
-2. The persona's goal (personas.json, `goal`).
-3. Layout on THIS device: cut text, buttons hidden by the keyboard, notch or home bar,
-   large text sizes, dark mode contrast.
-4. Error and empty states: no network answer, empty lists, wrong input.
-5. Accessibility: when `screen.py` ends with an `accessibility check` line (controls with no
-   name, touch targets under 48 dp / 44 pt), look at those controls on the screenshot. Report
-   each kind once, with the screens where you saw it: minor, unless it stops a task.
+## Detailed Testing Guideline (Follow in Order)
 
-## Final report
-Write both files with the Write tool (writing through the shell is blocked).
+### Phase 1: First Launch, Onboarding & Account Creation
+1. Inspect the initial launch screen (splash, welcome, or auth gate). Check for cut-off text, overlapping elements, or unlabelled buttons.
+2. Go through **Sign Up / Create Account**:
+   - Test empty/invalid submission first (e.g., mismatched password or missing field) to verify validation feedback.
+   - Complete sign-up with test credentials (`grub.qa+<persona>@example.com`).
+   - Check if the keyboard covers inputs or the Submit/Continue button, and whether the keyboard can be dismissed.
+   - Verify whether you land cleanly on the main app screen after onboarding.
+
+### Phase 2: Core Navigation & Vigorous Button Audit
+1. Visit **every bottom tab** (e.g., Feed/Home, Explore/Map, Saved/Bookmarks, Profile, etc.) and **every top-bar button** (filters, search, notifications, settings, back buttons).
+2. On each screen:
+   - Tap primary and secondary buttons to confirm they respond (no dead taps, no silent failures, no crashes).
+   - Scroll down and back up to check list rendering, empty states, and whether floating buttons or tab bars overlap content.
+   - Open at least one item/restaurant/video detail view and test its interactive controls (like, save/bookmark, share, comments/info, back navigation).
+   - Note any placeholder/fake data that looks broken or inconsistent.
+
+### Phase 3: Creator Application Flow
+1. Locate the **Apply for Creator** entry point (check Profile, Settings, or main navigation).
+2. Walk through the entire creator application form:
+   - Check every input field, dropdown, toggle, and terms/consent checkbox.
+   - Test validation on incomplete submission if applicable.
+   - Submit the application and record what happens (confirmation state, pending badge, error, or stubbed response).
+
+### Phase 4: Video Posting Flow
+1. Locate the **Post / Upload Video** entry point (tab, `+` button, or creator studio).
+2. Walk through the posting flow:
+   - Test media/video selection UI (note if simulator media library is empty or if permissions prompt appears).
+   - Fill out title, caption, restaurant/location tag, or category selectors.
+   - Test **Cancel / Back**, **Save Draft** (if present), and **Post / Publish** buttons.
+   - Document clearly what works end-to-end vs. what fails, hangs, or is not wired up.
+
+### Phase 5: Device-Specific & Accessibility Checks
+- **iPhone (`grub-iphone`):** Check safe areas (Dynamic Island / notch and home indicator), keyboard overlap, and single-column scrolling.
+- **iPad (`grub-ipad`):** Check tablet scaling—look for stretched cards, awkward whitespace, clipped modals/sheets, or dark-mode contrast issues.
+- Report any `accessibility check` warnings from `screen.py` (unlabelled controls, touch targets under 44 pt) once per control type with screenshot numbers.
+
+## Final Report
+Write both files under `results/<persona>/`:
 1. `results/<persona>/report.md`
-   - 5-line summary with the device.
-   - Issues, most severe first. For each: screenshot number(s), steps to reproduce,
-     actual result, expected result, severity (blocker / major / minor / cosmetic).
-   - Device-specific layout problems (same format, shorter).
-   - The persona's opinion in their own words: would they keep the app? score /10.
+   - 5-line summary with the device (`iPhone 16 Pro` or `iPad Air 11-inch (M2)`).
+   - **Flow Checklist** (Pass / Partial / Blocked / Broken):
+     - Account Creation & Onboarding
+     - Core Tabs & Buttons Audit
+     - Creator Application
+     - Video Posting
+   - **Issues** (most severe first): screenshot number(s), steps to reproduce, actual result, expected result, severity (`blocker` / `major` / `minor` / `cosmetic`).
+   - **Device-specific layout problems** (iPhone vs. iPad).
+   - Overall readiness verdict & score `/10`.
 2. `results/<persona>/findings.json`:
-   `{"score": 7, "issues": [{"title": "...", "severity": "major", "screen": "Sign-up", "screens": ["05", "06"]}]}`
+   `{"score": 7, "issues": [{"title": "...", "severity": "major", "screen": "Creator Application", "screens": ["14", "15"]}]}`
