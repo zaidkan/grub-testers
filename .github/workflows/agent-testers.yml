@@ -46,7 +46,7 @@ on:
         default: ""
       source_repo:
         description: owner/name of the app repo (empty = this repo)
-        default: "rayyan-25/Grub-App"
+        default: "zaidkan/Grub-App"
       ref:
         description: Branch, tag or full SHA of the app repo (empty = default branch)
         default: "claude/grub-integration"
